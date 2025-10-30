@@ -1,0 +1,1051 @@
+from datetime import datetime
+import time
+import os
+
+#============================================================================================================
+#    ABSTRACT CLASS [SUPER CLASS]
+#============================================================================================================
+class User:
+    
+    def __init__(self,first_name,last_name,password):
+        
+        self.first_name = first_name     
+        self.last_name = last_name      
+        self.password = password         
+    def get_firstname(self):
+        return self.first_name          
+    def get_lastname(self):      #<------------}  GETTERS
+        return self.last_name
+    def get_password(self):
+        return self.password
+    
+
+    def to_table():  
+        pass            #<------------}  ABSTRACT METHODS
+    def get_data():
+        pass
+#============================================================================================================
+#    ADMIN CLASS [SUB CLASS]
+#============================================================================================================   
+class Admin(User):
+    admin_table = []          
+    next_id = 1
+    def __init__(self, first_name, last_name, username, password):
+        super().__init__(first_name, last_name, password)   #<------------}  PARENT SUPER CLASS INHERITANCE
+        self.username = username
+        self.passkey = "passkey-admin-one"    #<------------}  PROTECTED PASSKEY
+    
+    def get_passkey(self):      #<------------}  PASSKEY GETTER
+        return self.passkey
+    def to_table(self):      #<------------}  POLYMORPHIC METHOD
+        table = {
+            "admin_id" : Admin.next_id,
+            "fname" : self.get_firstname(),
+            "lname" : self.get_lastname(),
+            "uname" : self.username,
+            "password" : self.get_password()
+        }    
+        Admin.admin_table.append(table)
+        Admin.next_id += 1
+    def get_data(self):     #<------------}  POLYMORPHIC METHOD
+        return self.admin_table
+    
+#============================================================================================================
+#    STUDENT CLASS [SUB CLASS]
+#============================================================================================================    
+class Student(User):
+    student_table = []   #<------------}  PROTECTED CLASS DATABASE
+    next_id = 1
+    def __init__(self, first_name, last_name ,school_id, email, course, password):
+        super().__init__(first_name, last_name, password)
+        self.school_id = school_id            #<------------}  PARENT SUPER CLASS INHERITANCE
+        self.email = email
+        self.course = course
+
+    
+    def to_table(self):
+        table = {
+            "student_id": Student.next_id,
+            "first_name": self.get_firstname(),
+            "last_name": self.get_lastname(),   #<------------}  POLYMORPHIC METHOD
+            "school_id": self.school_id,
+            "email": self.email,
+            "course": self.course,
+            "password": self.get_password()
+        }
+        Student.student_table.append(table)
+        Student.next_id += 1
+    def get_data(self):                 #<------------}  POLYMORPHIC METHOD
+        return self.student_table
+
+#============================================================================================================
+#    PRODUCT CLASS [SUPER CLASS]
+#============================================================================================================          
+class Product:
+    def __init__(self,name,desc,s,m,l):
+        self.name = name        
+        self.desc = desc
+        self.stock = {
+            "small":s,          #<------------}  ABSTRACT PARENT PRODUCT
+            "medium":m,
+            "large":l
+        }
+    def to_table():         #<------------}  ABSTRACT METHOD
+        pass
+    def get_products():
+        pass
+        
+#=======================================================================================================================================================================
+#  [SUB CLASS]   
+class Shirt(Product):
+    shirt_table = []  #<------------}  PROTECTED CLASS DATABASE
+    next_id = 1
+    def __init__(self, name, desc, price, s, m, l):
+        super().__init__(name, desc, s, m, l)
+        self.price = price
+    
+    def to_table(self):
+        table = {
+            "prod_id": Shirt.next_id, 
+            "prod_name": self.name,
+            "prod_desc": self.desc,
+            "prod_price": self.price,
+            "prod_stock": self.stock
+        }
+        Shirt.shirt_table.append(table)
+        Shirt.next_id += 1
+    def get_products(self):         #<------------}  ABSTRACT METHOD
+        return self.shirt_table
+
+#============================================================================================================
+#    ORDER CLASS  
+#============================================================================================================   
+class Order:
+    order_table = []  #<------------}  PROTECTED CLASS DATABASE
+    next_id = 1
+    def __init__(self,st_id,pr_id,size,quantity):
+        self.order_id = Order.next_id
+        self.student_id = st_id
+        self.product_id = pr_id
+        self.size = size
+        self.quantity = quantity
+        self.date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    def to_table(self):
+        table = {
+            "order_id": self.order_id,
+            "student_id": self.student_id,
+            "product_id": self.product_id,
+            "size": self.size,
+            "quantity": self.quantity,
+            "date": self.date
+        }
+        Order.order_table.append(table)
+        Order.next_id += 1
+
+    def get_orders(self):
+        return self.order_table
+
+
+#============================================================================================================
+#    FUNCTIONS FOR AUTHENTICATIONS AND ERROR HANDLING 
+#============================================================================================================
+def clear():
+    os.system('cls')  
+    
+     
+def wait():
+    time.sleep(0.7)
+    
+    
+def input_choice(s):
+    user = str(input(s)).strip()
+    choice = "1234"
+    if len(user) > 1:
+        print(">  Input takes only a single character")
+        wait()
+        clear()
+    else:
+        for num in choice:
+            if user in num:
+                wait()
+                clear()
+                return user
+        print(">  Invalid Input")
+        wait()
+        clear()
+
+def name_valid(s,t):
+    valid = False
+    while not valid:
+        print("+----------------------------------------+")
+        print("|{:^40}|".format(t))
+        print("+----------------------------------------+")
+        user = input(s).strip().capitalize()
+        if len(user) < 5:
+            print(">  Atleast 5 Characters")
+            wait()
+            clear()
+            continue
+        elif " " in user:
+            print(">  No Spaces")
+            wait()
+            clear()
+            continue
+        else:
+            valid =True
+            break
+    if valid == True:
+        wait()
+        clear()
+        return user    
+def username_valid(s):
+    valid = False
+    while not valid:
+        print("+----------------------------------------+")
+        print("|{:^40}|".format("ADMIN REGISTRATION"))
+        print("+----------------------------------------+")
+        user = input(s).strip()
+        if len(user)<5 or len(user)>18:
+            print(">  Atleast 5-18 Characters Only")
+            wait()
+            clear()
+            continue
+        elif " " in user:
+            print(">  No Spaces")
+            wait()
+            clear()
+            continue
+        else:
+            valid =True
+            break
+    if valid == True:
+        wait()
+        clear()
+        return user 
+    
+       
+def input_pass(s):
+    while True:
+        print("+----------------------------------------+")
+        print("|           PASSWORD VALIDATION          |")
+        print("+----------------------------------------+")
+        user = str(input(s)).strip()
+        if len(user) < 8 or len(user) > 20:
+            print(">  Password must be Atleast 8-20 Characters")
+            wait()
+            clear()
+        else:
+            return user
+        
+def price_total(size,price):
+    small = 1
+    medium = 1.2
+    large = 1.4
+    if size == "small":
+        return price*small
+    elif size == "medium":
+        return price*medium
+    elif size == "large":
+        return price*large
+def quantity_validator(p,s):
+    while True:
+        time.sleep(0.5)
+        try:
+            q = int(input(">  How many?: "))
+        except Exception:
+            print(">  Only Numbers was Allowed")
+            wait()
+            continue   
+        if s == 0:
+            print("+========================================+")
+            print("|               SOLD OUT!!               |")
+            print("+========================================+")
+            wait()
+            clear()
+            return None, None
+        elif q>s:
+            print(">  Stock insufficient for such Quantity")
+            wait()
+            continue
+        elif q<=0:
+            print(">  Quantity atleast 1")
+            wait()
+            continue
+        else:
+            return p*q,q
+def final_payment(f):
+    while True:
+        time.sleep(0.5)
+        try:
+            m = float(input(">  Enter Your Money: "))
+        except Exception:
+            print(">  Invalid Money input")
+            continue
+        if m<f:
+            print(">  Insufficient Money ")
+            continue
+        elif m<0:
+            print(">  Money Can't Be Negative  ")
+            continue
+        else:
+            change = m-f
+            return change
+
+
+mainmenu = ["1. Student Log in","2. Admin Log in","3. Register","4. Terminate"]
+
+
+
+
+
+while True:
+    adminobj = Admin(None,None,None,None)
+    studentobj = Student(None,None,None,None,None,None)
+    productobj = Shirt(None,None,None,None,None,None)
+    orderobj = Order(None,None,None,None)
+    
+    print("+----------------------------------------+")
+    print("|                 LOBBY                  |")
+    print("+----------------------------------------+")
+    for menu in mainmenu:
+        print(f"|  {menu:<38}|")
+    print("+----------------------------------------+")
+    user = input_choice(">  Enter Number :: ")
+    if user == '1':
+        cancelled = False
+        while not cancelled:
+            print("+----------------------------------------+")
+            print("|             STUDENT LOGIN              |")
+            print("+----------------------------------------+")
+            student_email = input(">  Email(x): ")
+            if student_email == 'x':
+                wait()
+                clear()
+                break
+            student_password = input(">  Password: ")
+            student_found = False
+            for table in studentobj.get_data():
+                if student_email in table["email"]:
+                    student_found = True
+                    if table["email"] == student_email and table["password"] == student_password:
+                        print(">  Verifying...")
+                        time.sleep(0.5)
+                        print(">  Log In Success.")
+                        wait()
+                        clear()
+                        student_islogged = True
+                        student_account = [table]
+                        while student_islogged:
+                            print("+----------------------------------------+")
+                            print("|             STUDENT PANEL              |")
+                            print("+----------------------------------------+")
+                            for student in student_account:
+                                print(f"|  Welcome {student["first_name"]}, {student["last_name"]}")
+                            count = 1
+                            time.sleep(0.5)
+                            print("+----------------------------------------+")
+                            print("|             CAMPUS CLOSET              |")
+                            print("+----------------------------------------+")
+                            print("+-----+----------------------+-----------+")
+                            print("| No. | Product Name         |   Price   |")
+                            print("+-----+----------------------+-----------+")
+                            for data in productobj.get_products():
+                                print(f"| {count:<3} | {data['prod_name']:<20} | ₱{data['prod_price']:>8.2f} |") 
+                                count +=1
+                                print("+-----+----------------------+-----------+")
+                            choice = input(">  Choose Product Name (x to Log Out) :: ").strip()
+                            time.sleep(0.5)
+                            found = False
+                            if choice == 'x':
+                                found = True
+                                print(">  Logging Out...")
+                                wait()
+                                clear()
+                                student_islogged = False
+                            for data in productobj.get_products():
+                                if choice == data["prod_name"]:
+                                    print(">  Loading Product...")
+                                    wait()
+                                    clear()
+                                    found = True
+                                    while True:
+                                        print("+----------------------------------------+")
+                                        print("|            Product Details             |")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Name: {data["prod_name"]}")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Description: {data["prod_desc"]}")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Price: ₱{data["prod_price"]:.2f}")
+                                        print("+----------------------------------------+")
+                                        print("|          PRICE VARIES ON SIZES         |")
+                                        print("+--------------+--------+----------------+")
+                                        print("|     SIZE     |        |     STOCKS     |")
+                                        print("+--------------+        +----------------+")
+                                        print(f"|  1. Small    |--------|       {data["prod_stock"]["small"]:<9}|")
+                                        print("+--------------+        +----------------+")
+                                        print(f"|  2. Medium   |--------|       {data["prod_stock"]["medium"]:<9}|")
+                                        print("+--------------+        +----------------+")
+                                        print(f"|  3. Large    |--------|       {data["prod_stock"]["large"]:<9}|")
+                                        print("+--------------+        +----------------+")
+                                        print()
+                                        choice = input(">  What Size do you want(x to Exit)?:: ").lower().strip()
+                                        if choice == "x":
+                                            print(">  Going back...")
+                                            wait()
+                                            clear()
+                                            break
+                                        elif choice == "small":
+                                            size = data["prod_stock"]["small"]
+                                        elif choice == "medium":
+                                            size = data["prod_stock"]["medium"]
+                                        elif choice == "large":
+                                            size = data["prod_stock"]["large"]
+                                        else:
+                                            time.sleep(0.5)
+                                            print(">  Size input Invalid")
+                                            wait()
+                                            clear()
+                                            continue
+                                        total = price_total(choice,data["prod_price"])
+                                        print()
+                                        print("+========================================+")
+                                        print(f"|  Current Price ({choice.capitalize()}): ₱{total:.2f}")
+                                        print("+========================================+")
+                                        print()
+                                        final_price,quantity = quantity_validator(total,size)
+                                        if not quantity:
+                                            break
+                                        print(">  Calculating...")
+                                        wait()
+                                        clear()
+                                        print("+========================================+")
+                                        print("|            PRODUCT DETAILS             |")
+                                        print("+========================================+")
+                                        print(f"|  Product: {data["prod_name"]}")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Price({choice.capitalize()}): ₱{total:.2f}")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Quantity: {quantity}")
+                                        print("+========================================+")
+                                        print(f"|  Total: ₱{final_price:.2f}")
+                                        print("+========================================+")
+                                        confirm = input(">  Confirm Purchase(y/n) --> ").lower()
+                                        if confirm == 'y':
+                                            wait()
+                                            print("")
+                                            print(">  Processing Product...")
+                                            print("")
+                                            change = final_payment(final_price)
+                                            wait()
+                                            print(">  Purchase Complete")
+                                            wait()
+                                            wait()
+                                            data["prod_stock"][choice] = size - quantity
+                                            updated_stock = data["prod_stock"][choice]
+                                            print(">  Loading Receipt...")
+                                            wait()
+                                            wait()
+                                            clear()
+                                            orderobj = Order(student["student_id"], data["prod_id"], choice, quantity)
+                                            orderobj.to_table()
+                                            now = datetime.now()
+                                            print()
+                                            print("+=========================================================+")
+                                            print("|                    PURCHASE RECEIPT                     |")
+                                            print("+=========================================================+")
+                                            print(f"|  Date: {now.strftime('%Y-%m-%d %H:%M:%S')}")
+                                            print(f"|  Student ID: {student['school_id']}")
+                                            print(f"|  Product: {data['prod_name']}")
+                                            print(f"|  Description: {data['prod_desc']}")
+                                            print(f"|  Size: {choice.capitalize()}")
+                                            print(f"|  Quantity: {quantity}")
+                                            print(f"|  Price Each: ₱{data['prod_price']:.2f}")
+                                            print("-"*50)
+                                            print(f"|  Total: ₱{final_price:.2f}")
+                                            print(f"|  Amount Paid: ₱{final_price + change:.2f}")
+                                            print(f"|  Change: ₱{change:.2f}")
+                                            print("-"*50)
+                                            print(f"|  Remaining Stock ({choice.capitalize()}): {updated_stock}")
+                                            print("+=========================================================+")
+                                            print("|               THANK YOU FOR YOUR PURCHASE!               ")
+                                            print("+=========================================================+")
+                                            for i in range(3):
+                                                wait()
+                                                print("-                                                         -")
+                                            print("+=========================================================+")
+                                            print("|                         NOTE                            |")
+                                            print("+=========================================================+")
+                                            print("|                   Purchase Completed!                   |")
+                                            print("|          Please Claim Your Product On The BCO           |")
+                                            print("+=========================================================+")
+                                            wait()
+                                            choice = str(input("Please Press any Key to Exit :: "))
+                                            if choice or choice == "":
+                                                print(">  Returning...")
+                                                wait()
+                                                clear()
+                                                break
+                                        elif confirm == 'n':
+                                            print()
+                                            print(">  Purchase Cancelled")
+                                            wait()
+                                            clear()
+                                            break
+                                        else:
+                                            print(">  Invalid Input")
+                                            wait()
+                                            clear()
+                                            
+                                    break
+                            if not found:
+                                print(">  Product Not Found.")
+                                wait()
+                                clear()
+                    else:
+                        print(">  Wrong Password")
+                        wait()
+                        clear()
+                        continue
+            if not student_found:
+                print(">  Student Not Found")
+                wait()
+                clear()
+                continue
+    elif user == '2':
+        while True:
+            print("+----------------------------------------+")
+            print("|              ADMIN LOG IN              |")
+            print("+----------------------------------------+")
+            passkey = input(">  Passkey(x to Exit): ")
+            if passkey =='x':
+                print(">  Exiting...")
+                wait()
+                clear()
+                break
+            
+            if passkey == adminobj.get_passkey():
+                print(">  Verifying Passkey...")
+                time.sleep(0.5)
+                print(">  Success")
+                wait()
+                clear()
+                print("+----------------------------------------+")
+                print("|              ADMIN LOG IN              |")
+                print("+----------------------------------------+")
+                admin_user = input(">  Username: ")
+                admin_password = input(">  Password: ")
+                admin_found = False
+                for table in adminobj.get_data():
+                    if admin_user == table["uname"]:
+                        admin_found = True
+                        if table["uname"] == admin_user and table["password"] == admin_password:
+                            print(">  Verifying...")
+                            time.sleep(0.5)
+                            print(">  Success")
+                            wait()
+                            clear()
+                            admin_islogged = True
+                            admin_account = [table]
+                            while admin_islogged:
+                                print("+----------------------------------------+")
+                                print("|              ADMIN PANEL               |")
+                                print("+----------------------------------------+")
+                                for admin in admin_account:
+                                    print(f">  Welcome Admin User {admin["uname"]}")
+                                print("+----------------------------------------+")
+                                print("|  1. Manage Products")
+                                print("|  2. Manage Accounts")
+                                print("|  3. Inventory")
+                                print("|  4. Exit")
+                                print("+----------------------------------------+")
+                                choice = input_choice(">  Enter Number :: ")
+                                if choice == '1':
+                                    while True:
+                                        exists = False
+                                        print("+----------------------------------------+")
+                                        print("|          PRODUCTS MANAGEMENT           |")
+                                        print("+----------------------------------------+")
+                                        print("|  1. Add Products")
+                                        print("|  2. Remove Products")
+                                        print("|  3. Exit")
+                                        choice = input_choice(">  Enter Number :: ")
+                                        if choice == '1':
+                                            def addproductpanel():
+                                                print("+----------------------------------------+")
+                                                print("|              ADD PRODUCTS              |")
+                                                print("+----------------------------------------+")
+                                            while True:
+                                                addproductpanel()
+                                                prod_name = input(">  Enter Product Name: ").strip()
+                                                for data in productobj.get_products():
+                                                    if prod_name in data["prod_name"]:
+                                                        print(">  Product Already Exists")
+                                                        exists = True
+                                                if exists:
+                                                    break
+                                                prod_desc = input(">  Enter Product Decription: ")
+                                                wait()
+                                                clear()
+                                                while True:
+                                                    addproductpanel()
+                                                    try:
+                                                        prod_price = float(input(">  Enter Product Price: "))
+                                                        if prod_price < 0:
+                                                            print(">  Invalid Price Input")
+                                                            wait()
+                                                            clear()
+                                                            continue
+                                                        else:
+                                                            wait()
+                                                            clear()
+                                                            break
+                                                    except Exception:
+                                                        print(">  Enter a Valid Price")
+                                                        wait()
+                                                        clear()
+                                                while True:
+                                                    print("+----------------------------------------+")
+                                                    print("|          ENTER PRODUCT STOCKS          |")
+                                                    print("+----------------------------------------+")
+                                                    try:
+                                                        small = int(input(">  Small: "))
+                                                        medium = int(input(">  Medium: "))
+                                                        large = int(input(">  Large: "))
+                                                        print(">  Processing...")
+                                                        time.sleep(0.5)
+                                                        if (small<0 or medium<0 or large<0):
+                                                            print(">  Invalid For Negative Input of Stocks")
+                                                            wait()
+                                                            clear()
+                                                            continue
+                                                        else:
+                                                            wait()
+                                                            clear()
+                                                            break
+                                                    except Exception:
+                                                        print(">  Invalid Input")
+                                                        wait()
+                                                        clear()
+                                                while True:
+                                                    print("+--------------------------------------------------+")
+                                                    print("|{:^50}|".format("CONFIRM ADDING THIS PRODUCT"))
+                                                    print("+--------------------------------------------------+")
+                                                    wait()
+                                                    print(f"|  Product Name : {prod_name}")
+                                                    print(f"|  Description  : {prod_desc}")
+                                                    print(f"|  Price        : ₱{prod_price:.2f}")
+                                                    print("+--------------------------------------------------+")
+                                                    wait()
+                                                    print("|{:^50}|".format("STOCKS"))
+                                                    print("+--------------------------------------------------+")
+                                                    print(f"|  Small        : {small}")
+                                                    print(f"|  Medium       : {medium}")
+                                                    print(f"|  Large        : {large}")
+                                                    print("+--------------------------------------------------+")
+                                                    wait()
+                                                    choice = input(">  (y/n) :: ").lower()
+                                                    if choice == 'y':
+                                                        print(">  Processing...")
+                                                        wait()
+                                                        productobj = Shirt(prod_name,prod_desc,prod_price,small,medium,large)
+                                                        productobj.to_table()
+                                                        print("+==================================================+")
+                                                        print("|                 PRODUCT PUBLISHED                |")
+                                                        print("+==================================================+")
+                                                        print()
+                                                        wait()
+                                                        wait()
+                                                        clear()
+                                                        break
+                                                    elif choice == 'n':
+                                                        print(">  Product Cancelled")
+                                                        wait()
+                                                        clear()
+                                                        break
+                                                    else:
+                                                        print(">  Keyword Invalid")
+                                                        wait()
+                                                        clear()
+                                                        continue
+                                                break
+                                        elif choice == '2':
+                                            print(">  Access Denied")
+                                            wait()
+                                            clear()
+                                        elif choice == '3':
+                                            break
+                            
+                                elif choice == '2':
+                                    while True:
+                                        print("+----------------------------------------+")
+                                        print("|             MANAGE ACCOUNTS            |")
+                                        print("+----------------------------------------+")
+                                        print("|  1. Add Students")
+                                        print("|  2. Remove Students")
+                                        print("|  3. Cancel")
+                                        choice = input_choice(">  Enter Number :: ")
+                                        if choice == '1':
+                                            while True:
+                                                cre_fname = name_valid(">  Enter First Name: ","ADD STUDENTS")
+                                                cre_lname = name_valid(">  Enter Last Name: ","ADD STUDENTS")
+                                                print("+----------------------------------------+")
+                                                print("|              ADD STUDENTS              |")
+                                                print("+----------------------------------------+")
+                                                cre_school_id = input(">  Enter School ID: ")
+                                                cre_course = input(">  Course: ")
+                                                cre_email = input(">  Enter Email: ")
+                                                wait()
+                                                clear()
+                                                while True:
+                                                    cre_1pass = input_pass(">  Create a Password: ")
+                                                    cre_2pass = input(">  Confirm Password(x to Cancel): ")
+                                                    if cre_2pass == 'x':
+                                                        print(">  Cancelled")
+                                                        wait()
+                                                        clear()
+                                                        break
+                                                    print(">  Verifying...")
+                                                    wait()
+                                                    if cre_2pass != cre_1pass:
+                                                        print(">  Password Doesnt Match")
+                                                        wait()
+                                                        clear()
+                                                        continue
+                                                    else:
+                                                        print(">  Loading...")
+                                                        wait()
+                                                        clear()
+                                                        while True:
+                                                            print("+----------------------------------------+")
+                                                            print("|         CONFIRM ADDING STUDENT         |")
+                                                            print("+----------------------------------------+")
+                                                            print(f"|  Name           : {cre_fname} {cre_lname}")
+                                                            print(f"|  School ID      : {cre_school_id}")
+                                                            print(f"|  School Email   : {cre_email}")
+                                                            print(f"|  Student Course : {cre_course}")
+                                                            print("+----------------------------------------+")
+                                                            choice = input(">  (y/n) :: ").lower()
+                                                            student_exists = False
+                                                            if choice == 'y':
+                                                                print(">  Verifying...")
+                                                                wait()
+                                                                for student in studentobj.get_data():
+                                                                    if cre_school_id in student["school_id"]:
+                                                                        student_exists = True
+                                                                        print(">  Student Already Exists")
+                                                                        wait()
+                                                                        clear()
+                                                                        break
+                                                                    if cre_email in student["email"]:
+                                                                        student_exists = True
+                                                                        print(">  Student Email Exists")
+                                                                        wait()
+                                                                        clear()
+                                                                        break
+                                                                studentobj = Student(cre_fname,cre_lname,cre_school_id,cre_email,cre_course,cre_2pass)
+                                                                if not student_exists:
+                                                                    studentobj.to_table()
+                                                                    print(">  Processing...")
+                                                                    wait()
+                                                                    print("+========================================+")
+                                                                    print("|             STUDENT CREATED            |")
+                                                                    print("+========================================+")
+                                                                    wait()
+                                                                    wait()
+                                                                    clear()
+                                                                    break
+                                                                else:
+                                                                    break
+                                                            elif choice == 'n':
+                                                                print(">  Student Creation Cancelled")
+                                                                wait()
+                                                                clear()
+                                                                break
+                                                            else:
+                                                                print(">  Input Invalid")
+                                                                wait()
+                                                                clear()
+                                                                continue
+                                                    break
+                                                break
+                                        elif choice == '2':
+                                            while True:
+                                                if not studentobj.get_data():
+                                                    print("+----------------------------------------------------------------------------------------------------------+")
+                                                    print("|                                           STUDENT DETAILS                                                |")
+                                                    print("+----------------------------------------------------------------------------------------------------------+")
+                                                    print(">  There are no current students")
+                                                    wait()
+                                                    clear()
+                                                    break
+                                                print("+----------------------------------------------------------------------------------------------------------+")
+                                                print("|                                           STUDENT DETAILS                                                |")
+                                                print("+==========================================================================================================+")
+                                                for i, data in enumerate(studentobj.get_data()):
+                                                    print(f"|  {i+1}  |  School ID: {data["school_id"]}  |  Name: {data["first_name"]} {data["last_name"]}  |  Course: {data["course"]}  |  Email: {data["email"]}")
+                                                    print("+----------------------------------------------------------------------------------------------------------+")
+                                                print(">  Remove Student By ID")
+                                                wait()
+                                                remove = input(">  Enter Student ID(x to return):: ")
+                                                stfound = False
+                                                if remove == 'x':
+                                                    print(">  Exiting...")
+                                                    wait()
+                                                    clear()
+                                                    break
+                                                while True:
+                                                    for data in studentobj.get_data():
+                                                        if remove == data["school_id"]:
+                                                            stfound = True
+                                                            while True:
+                                                                print(">  Fetching Student Data...")
+                                                                wait()
+                                                                print(">  Loading Student Details...")
+                                                                wait()
+                                                                clear()
+                                                                print("+----------------------------------------+")
+                                                                print("|          REMOVE THIS STUDENT?          |")
+                                                                print("+----------------------------------------+")
+                                                                print("==========================================")
+                                                                print(f"|  School ID  :   {data["school_id"]}")
+                                                                print("+---------------------------------------->")
+                                                                print(f"|  Name       :   {data["first_name"]} {data["last_name"]}")
+                                                                print("+---------------------------------------->")
+                                                                print(f"|  Course     :   {data["course"]}")
+                                                                print("+---------------------------------------->")
+                                                                choice = input("(y/n) -->:: ")
+                                                                if choice == 'y':
+                                                                    print(">  Removing Student...")
+                                                                    wait()
+                                                                    clear()
+                                                                    studentobj.get_data().remove(data)
+                                                                    print("+========================================+")
+                                                                    print("|             STUDENT REMOVED            |")
+                                                                    print("+========================================+")
+                                                                    wait()
+                                                                    wait()
+                                                                    clear()
+                                                                    break
+                                                                elif choice == 'n':
+                                                                    print(">  Cancelled")
+                                                                    wait()
+                                                                    clear()
+                                                                    break
+                                                                else:
+                                                                    print(">  Invalid Input")
+                                                                    wait()
+                                                                    clear()
+                                                                    continue
+                                                        else:
+                                                            clear()
+                                                    if not stfound:
+                                                        print(">  Student Not Found")
+                                                        wait()
+                                                        clear()
+                                                    break
+                                        elif choice == '3':
+                                            break
+                                        else:
+                                            continue
+                                elif choice == '3':
+                                    while True:
+                                        print("+=========================================================+")
+                                        print("|                        INVENTORY                        |")
+                                        print("+=========================================================+")
+                                        if not orderobj.get_orders():
+                                            print(">  There Are no Current Orders")
+                                            wait()
+                                            clear()
+                                            break
+                                        for i, data in enumerate(orderobj.get_orders()):
+                                            student = next((s for s in studentobj.get_data() if data["student_id"] == s["student_id"] ),None)
+                                            order = next((p for p in productobj.get_products() if data["product_id"] == p["prod_id"]),None)
+                                            firstname = student["first_name"] if student else "Null"
+                                            lastname = student["last_name"] if student else "Null"
+                                            course = student["course"] if student else "Null"
+                                            inv_total = price_total(data["size"],order["prod_price"])
+                                            print(f"+---------------------------------------------------------")
+                                            print(f">  {i+1}.")
+                                            print(f"+---------------------------------------------------------")
+                                            print(f"|  Date: {data["date"]}")
+                                            print(f"+=========================================================")
+                                            print(f"|  Student Name   : {firstname} {lastname}")
+                                            print(f"|  Course         : {course}")
+                                            print(f"|  Product Name   : {order["prod_name"]}")
+                                            print(f"|  Size           : {data["size"].capitalize()}")
+                                            print(f"|  Quantity       : {data["quantity"]}")
+                                            print(f"|  Price          : ₱{inv_total:.2f}")
+                                            print(f"+=========================================================")
+                                            print(f"|  Total          : ₱{inv_total*data["quantity"]:.2f}")
+                                            print(f"+=========================================================")
+                                            print()
+                                            
+                                        choice = input(">  x to Exit :: ")
+                                        if choice == 'x':
+                                            print(">  Exiting...")
+                                            wait()
+                                            clear()
+                                            break
+                                        else:
+                                            print(">  Invalid Keyword")
+                                            wait()
+                                            clear()
+                                            continue
+                                elif choice == '4':
+                                    print(">  Logging Out...")
+                                    wait()
+                                    clear()
+                                    admin_islogged = False
+                                else:
+                                    clear()
+                        else:
+                            print(">  Verifying...")
+                            time.sleep(0.5)
+                            print(">  Wrong Password")
+                            wait()
+                            clear()
+                        break
+                if not admin_found:
+                    print(">  Verifying...")
+                    time.sleep(0.5)
+                    print(">  Username cant be found")
+                    wait()
+                    clear()
+            else:
+                print(">  Verifying...")
+                time.sleep(0.5)
+                print(">  Wrong Passkey")
+                wait()
+                clear()
+                continue
+        
+#*****************************************************************************************************************************          
+    elif user == '3':
+        while True:
+            print("+----------------------------------------+")
+            print("|             REGISTER PANEL             |")
+            print("+----------------------------------------+")
+            print(">  Register as?")
+            print("|  1. Admin")
+            print("|  2. View Admins")
+            print("|  3. Cancel")
+            useras = input_choice(">  Enter Number :: ")
+            if useras == '1':
+                while True:
+                    print("+----------------------------------------+")
+                    print("|             REGISTER PANEL             |")
+                    print("+----------------------------------------+")
+                    adminpass = input(">  Passkey(x to Exit): ")
+                    if adminpass == 'x':
+                        print(">  Exiting...")
+                        wait()
+                        clear()
+                        break
+                    print(">  Verifying Passkey...")
+                    time.sleep(0.5)
+                    if adminpass != adminobj.get_passkey():
+                        print(">  Wrong Passkey")
+                        wait()
+                        clear()
+                    else:
+                        print(">  Success")
+                        wait()
+                        clear()
+                        while True: 
+                            cre_name = username_valid("|  Create a Username: ")
+                            cre_fname = name_valid(">  Enter Your First Name: ","ADMIN REGISTRATION")
+                            cre_lname = name_valid(">  Enter Your Last Name: ","ADMIN REGISTRATION")
+                            while True:
+                                cre_1pass = input_pass(">  Create a Password: ")
+                                cre_2pass = input(">  Confirm Password(x to Cancel): ")
+                                if cre_2pass == 'x':
+                                    print(">  Cancelled")
+                                    wait()
+                                    clear()
+                                    break
+                                print(">  Verifying...")
+                                time.sleep(0.5)
+                                if cre_2pass != cre_1pass:
+                                    print(">  Password Doesnt Match")
+                                    wait()
+                                    clear()
+                                    continue
+                                else:
+                                    print(">  Loading...")
+                                    wait()
+                                    clear()
+                                    while True:
+                                        print("+----------------------------------------+")
+                                        print("|            CONFIRM ACCOUNT             |")
+                                        print("+----------------------------------------+")
+                                        print(f"|  Username: {cre_name}")
+                                        print(f"|  First Name: {cre_fname}")
+                                        print(f"|  Last Name: {cre_lname}")
+                                        print("+----------------------------------------+")
+                                        choice = input("(y/n) -->:: ").lower()
+                                        admin_exists = False
+                                        if choice == 'y':
+                                            print(">  Verifying...")
+                                            wait()
+                                            for table in adminobj.get_data():
+                                                if cre_name in table["uname"]:
+                                                    admin_exists = True
+                                                    print(">  Username Already Exists")
+                                                    wait()
+                                                    clear()
+                                                    break
+                                            adminobj = Admin(cre_fname,cre_lname,cre_name,cre_2pass)
+                                            if not admin_exists:
+                                                adminobj.to_table()
+                                                print("+========================================+")
+                                                print("|             ADMIN CREATED              |")
+                                                print("+========================================+")
+                                                wait()
+                                                wait()
+                                                clear()
+                                                break
+                                            else:
+                                                break
+                                        elif choice == 'n':
+                                            print(">  Creating Account Cancelled")
+                                            wait()
+                                            clear()
+                                            break
+                                        else:
+                                            print(">  Invalid Input")
+                                            wait()
+                                            clear()
+                                            continue
+                                    break
+                            break
+                        break
+            elif useras == '2':
+                while True:
+                    print("+----------------------------------------+")
+                    print("|              VIEW ADMINS               |")
+                    print("+----------------------------------------+")
+                    if not adminobj.get_data():
+                        print(">  There are no Admins Yet")
+                        wait()
+                        clear()
+                        break
+                    for i, data in enumerate(adminobj.get_data()):
+                        print(f"|  {i+1}. {data["uname"]} =>  {data["fname"]} {data["lname"]}")
+                        print("+----------------------------------------+")
+                    choice = input(">  Exit(x)::")
+                    if choice == 'x':
+                        wait()
+                        clear()
+                        break
+                    else:
+                        print(">  Invalid Input")
+                        wait()
+                        clear()
+                        continue
+            elif useras == '3':
+                break
+    elif user == '4':
+        print(">  Closet")
+        wait()
+        clear()
